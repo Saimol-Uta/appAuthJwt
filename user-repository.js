@@ -1,10 +1,9 @@
 import DBLocal from 'db-local';
-import crypto from 'node.crypto';
+import crypto from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { SALT_ROUNDS } from './config.js';
-import dbLocal from 'db-local';
 
-const { Schema } = new dbLocal({ path: './db' });
+const { Schema } = new DBLocal({ path: './db' });
 
 const User = Schema({
     _id: { type: String, required: true },
@@ -23,7 +22,7 @@ export class UserRepository {
         const _id = crypto.randomUUID();
         const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
-        await User.createUser({ _id, username, password: hashedPassword }).save();
+        await User.create({ _id, username, password: hashedPassword }).save();
 
         return { _id, username };
 
@@ -33,7 +32,7 @@ export class UserRepository {
         validation.username(username);
         validation.password(password);
 
-        const user = User.findOne({ username });
+        const user = await User.findOne({ username });
         if (!user) throw new Error('User not found');
 
         const isValid = await bcrypt.compare(password, user.password);
