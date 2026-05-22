@@ -5,7 +5,7 @@ import { SALT_ROUNDS } from './config.js';
 
 const { Schema } = new DBLocal({ path: './db' });
 
-const User = Schema({
+const User = Schema('User', {
     _id: { type: String, required: true },
     username: { type: String, required: true },
     password: { type: String, required: true },
